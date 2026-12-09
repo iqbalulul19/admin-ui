@@ -5,7 +5,7 @@ function Input(props) {
     id,
     icon = false,
     backgroundColor = false,
-    border = "border-gray-03",
+    border = "border-gray-300",
     ...rest
   } = props;
 

@@ -6,9 +6,9 @@ function LabeledInput(props) {
   return (
     <>
         <label htmlFor={id} className="block text-sm mb-2">
-                {label}
+          {label}
         </label>    
-        <input id={id} {...rest} />
+        <Input id={id} {...rest} />
     </>
   )
 }
