@@ -1,14 +1,32 @@
-import React from 'react'
-import AuthLayout from '../components/Layouts/AuthLayout'
-import FormSignIn from '../components/Fragments/FormSignIn'
-import { Link } from 'react-router-dom'
+import React, { useContext } from "react";
+import { useNavigate } from "react-router-dom";
+import AuthLayout from "../components/Layouts/AuthLayout";
+import FormSignIn from "../components/Fragments/FormSignIn";
+import { loginService } from "../services/authService";
+import { AuthContext } from "../context/authContext";
 
-function signIn() {
+function SignIn() {
+  const { login } = useContext(AuthContext);
+  const navigate = useNavigate();
+
+  const handleLogin = async (email, password) => {
+    try {
+      const res = await loginService(email, password);
+      const token = res?.refreshToken ?? res?.accessToken ?? res?.token;
+      if (!token) return;
+
+      login(token);
+      navigate("/");
+    } catch (err) {
+      console.error(err?.msg || err);
+    }
+  };
+
   return (
     <AuthLayout>
-        <FormSignIn />
+      <FormSignIn onSubmit={handleLogin} />
     </AuthLayout>
-  )
+  );
 }
 
-export default signIn
+export default SignIn;
