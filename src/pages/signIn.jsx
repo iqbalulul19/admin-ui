@@ -1,30 +1,62 @@
-import React, { useContext } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useContext, useState } from "react";
 import AuthLayout from "../components/Layouts/AuthLayout";
 import FormSignIn from "../components/Fragments/FormSignIn";
 import { loginService } from "../services/authService";
 import { AuthContext } from "../context/authContext";
+import AppSnackbar from "../components/Elements/AppSnackbar";
 
 function SignIn() {
   const { login } = useContext(AuthContext);
-  const navigate = useNavigate();
+
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: "",
+    severity: "success",
+  });
+
+  const handleCloseSnackbar = () => {
+    setSnackbar((prev) => ({ ...prev, open: false }));
+  };
 
   const handleLogin = async (email, password) => {
     try {
-      const res = await loginService(email, password);
-      const token = res?.refreshToken ?? res?.accessToken ?? res?.token;
-      if (!token) return;
+      const data = await loginService(email, password);
+      const token = data?.refreshToken ?? data?.accessToken ?? data?.token;
+
+      if (!token) {
+        setSnackbar({
+          open: true,
+          message: "Token tidak ditemukan pada respons login.",
+          severity: "error",
+        });
+        return;
+      }
 
       login(token);
-      navigate("/");
+      setSnackbar({
+        open: true,
+        message: "Login berhasil.",
+        severity: "success",
+      });
     } catch (err) {
-      console.error(err?.msg || err);
+      setSnackbar({
+        open: true,
+        message: err?.msg || "Login gagal.",
+        severity: "error",
+      });
     }
   };
 
   return (
     <AuthLayout>
       <FormSignIn onSubmit={handleLogin} />
+
+      <AppSnackbar
+        open={snackbar.open}
+        message={snackbar.message}
+        severity={snackbar.severity}
+        onClose={handleCloseSnackbar}
+      />
     </AuthLayout>
   );
 }
